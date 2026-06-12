@@ -3,6 +3,7 @@ import java.util.Scanner;
 
 public class WebsiteMonitor {
     private ArrayList<SubscribedWebsite> websites; //Diese Variable soll später eine ArrayListe sein.
+    private Compare compare;
 
 
     public WebsiteMonitor() {
@@ -11,8 +12,19 @@ public class WebsiteMonitor {
 
     public void register(String url, String frequency, String channel){
         SubscribedWebsite website = new SubscribedWebsite(url,frequency, channel);
+        if(channel.equalsIgnoreCase("email")) {
+            website.addObserver(new EmailObserver());
+        }
+        else if(channel.equalsIgnoreCase("sms")) {
+            website.addObserver(new SMSObserver());
+        }
+
         websites.add(website);
         System.out.println("Website registered: " + url);
+    }
+
+    public void setcompare(Compare compare) {
+        this.compare = compare;
     }
 
     public void getUpdates() {
@@ -21,7 +33,6 @@ public class WebsiteMonitor {
             website.notifyUpdate();
         }
     }
-
 
     public String modifySub(String url){
         for (SubscribedWebsite website : websites) {
@@ -33,10 +44,26 @@ public class WebsiteMonitor {
                     websites.remove(website);
                     System.out.println("Website deleted:" + url);
                 } else {
-                    website.url = new_url.nextLine();
+                    website.url = input;
                 }
             }
         }
         return url;
+    }
+    public void compareWebsites(String url1, String url2) {
+        SubscribedWebsite first = null;
+        SubscribedWebsite second = null;
+        for (SubscribedWebsite website : websites) {
+            if(website.getUrl().equals(url1)) {
+                first = website;
+            }
+            if(website.getUrl().equals(url2)) {
+                second = website;
+            }
+        }
+        if(first != null && second != null && compare != null) {
+            boolean result = compare.compares(first, second);
+            System.out.println("Result of Comparison: " + result);
+        }
     }
 }
